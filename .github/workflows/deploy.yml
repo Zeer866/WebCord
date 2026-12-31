@@ -15,7 +15,13 @@ jobs:
       url: ${{ steps.d.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -o webcord.zip -d sitio
+        with:
+          fetch-depth: 0
+      - name: Descomprimir el zip mas nuevo
+        run: |
+          zip=$(for f in webcord*.zip; do echo "$(git log -1 --format=%ct -- "$f") $f"; done | sort -rn | head -1 | cut -d' ' -f2-)
+          echo "Usando $zip"
+          unzip -o "$zip" -d sitio
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
